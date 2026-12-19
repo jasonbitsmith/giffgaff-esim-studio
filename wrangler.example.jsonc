@@ -1,0 +1,25 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "giffgaff-esim-studio",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-19",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS"
+  },
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "vars": {
+    "GIFFGAFF_CLIENT_ID": "4a05bf219b3985647d9b9a3ba610a9ce",
+    "GIFFGAFF_REDIRECT_URI": "giffgaff://auth/callback/"
+  }
+  // 如需绑定自定义子域名，取消下面注释并替换为你的域名：
+  // "routes": [
+  //   { "pattern": "esim.yourdomain.com", "custom_domain": true }
+  // ]
+}

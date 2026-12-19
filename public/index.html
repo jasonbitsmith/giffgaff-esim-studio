@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#f5f6f8" />
+  <title>Giffgaff eSIM 转码工具 · Jason Select</title>
+  <meta name="description" content="Jason Select 出品的 giffgaff 实体卡转 eSIM、换设备重新出码与离线 LPA 二维码生成工具。" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/styles.css?v=20261219-v5" />
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true"></div>
+
+  <!-- Top Navigation Masthead -->
+  <header class="nav-wrap">
+    <div class="nav-inner">
+      <div class="nav-top-row">
+        <a class="brand" href="https://jasonselect.com/" target="_blank" rel="noopener noreferrer">
+          <span class="brand-mark" aria-hidden="true">J<span>•</span></span>
+          <span class="brand-text">
+            <strong>Jason Select</strong>
+            <small>Giffgaff eSIM Studio</small>
+          </span>
+        </a>
+        <button id="resetBtnMobile" class="btn btn-ghost nav-reset-mobile" type="button">重置会话</button>
+      </div>
+
+      <div class="nav-actions">
+        <div id="serviceTimeBadge" class="status-pill pill-neutral" title="Giffgaff 官方仅在英国时间 04:30 – 21:30 开放 eSIM 转换">
+          <span class="pulse-dot"></span>
+          <span id="serviceTimeText">检测英国时段…</span>
+        </div>
+        <a class="btn btn-buy-nav" href="https://giffgaff.jasonselect.com/" target="_blank" rel="noopener noreferrer">
+          <span>购买 giffgaff 卡</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <button id="resetBtn" class="btn btn-ghost nav-reset-desktop" type="button">重置</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-shell">
+    <!-- Compact Editorial Hero -->
+    <section class="hero-strip">
+      <div class="hero-copy">
+        <p class="hero-eyebrow">GIFFGAFF · UK eSIM STUDIO</p>
+        <h1>giffgaff 实体卡转 eSIM 与换机出码</h1>
+        <p class="hero-lead">三步直连官方接口完成转换、提取 LPA 并导出高清客户交付图；凭据仅留存在当前浏览器会话中。</p>
+      </div>
+    </section>
+
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <!-- Main 2-Column Studio Workbench -->
+    <main class="workbench">
+      <!-- Left: Guided 3-Step Flow -->
+      <div class="flow-column">
+        <!-- Step 1 -->
+        <section class="panel is-current" id="step1Card">
+          <div class="panel-head">
+            <div class="step-badge" id="step1Num">01</div>
+            <div class="panel-title">
+              <h2>连接 Giffgaff 账号</h2>
+              <p>选择任一方式完成登录鉴权，自动读取号码、卡状态及待安装 eSIM。</p>
+            </div>
+            <span class="panel-state-tag is-active" id="step1Tag">进行中</span>
+          </div>
+
+          <div class="segmented" role="tablist" aria-label="选择登录方式">
+            <button class="seg-btn active" data-tab="token" type="button" role="tab" aria-selected="true">
+              <span>Token 直连</span>
+            </button>
+            <button class="seg-btn" data-tab="cookie" type="button" role="tab" aria-selected="false">
+              <span>Cookie 自动</span>
+              <em class="seg-tag hidden" data-secret-tag>需密钥</em>
+            </button>
+            <button class="seg-btn" data-tab="oauth" type="button" role="tab" aria-selected="false">
+              <span>OAuth 回调</span>
+              <em class="seg-tag hidden" data-secret-tag>需密钥</em>
+            </button>
+          </div>
+
+          <!-- Direct Token -->
+          <div class="tab-panel active" id="panel-token">
+            <p class="field-hint">
+              推荐即开即用。支持粘贴 <code class="inline-code">eyJ…</code> 令牌、<code class="inline-code">Authorization: Bearer</code> 请求头或含 <code class="inline-code">access_token</code> 的 JSON。
+            </p>
+            <textarea id="tokenInput" rows="3" spellcheck="false" placeholder="粘贴 eyJ... 开头的 Access Token（自动去除 Bearer 前缀与引号）"></textarea>
+            <div class="action-bar">
+              <button id="tokenLoginBtn" class="btn btn-primary" type="button">验证并连接账号</button>
+              <a class="btn btn-secondary" href="https://www.giffgaff.com/dashboard" target="_blank" rel="noopener noreferrer">打开 Giffgaff 官网 ↗</a>
+            </div>
+            <details class="micro-guide">
+              <summary>
+                <span>如何 5 秒获取 Access Token？</span>
+                <svg class="chev-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </summary>
+              <ol>
+                <li>在 Chrome 打开并登录 <a href="https://www.giffgaff.com/dashboard" target="_blank" rel="noopener noreferrer">giffgaff.com/dashboard</a>；</li>
+                <li>按 <code class="inline-code">Option + Cmd + I</code> 打开开发者工具 → <strong>Network</strong>，筛选 <code class="inline-code">graphql</code>；</li>
+                <li>在任意请求的 Request Headers 里复制 <code class="inline-code">Authorization: Bearer eyJ…</code> 粘到上方即可。</li>
+              </ol>
+            </details>
+          </div>
+
+          <!-- Cookie Auto OAuth -->
+          <div class="tab-panel" id="panel-cookie">
+            <div class="inline-note hidden" data-secret-note>
+              此模式需在服务端配置 <code class="inline-code">GIFFGAFF_CLIENT_SECRET</code> 后生效；当前可直接使用「Token 直连」。
+            </div>
+            <p class="field-hint">
+              支持粘贴 <code class="inline-code">Cookie</code> 请求头，或从 Chrome 开发者工具右键「复制为 cURL」整段粘贴，系统自动提取并完成授权。
+            </p>
+            <textarea id="cookieInput" rows="3" spellcheck="false" placeholder="粘贴 giffgaff.com 的 Cookie，或直接粘贴 Copy as cURL 整段命令…"></textarea>
+            <div class="action-bar">
+              <button id="cookieLoginBtn" class="btn btn-primary" type="button">一键自动登录</button>
+              <a class="btn btn-secondary" href="https://www.giffgaff.com/dashboard" target="_blank" rel="noopener noreferrer">打开 Giffgaff 官网 ↗</a>
+            </div>
+            <details class="micro-guide">
+              <summary>
+                <span>如何复制 Cookie / cURL？</span>
+                <svg class="chev-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </summary>
+              <ol>
+                <li>在 Chrome 登录 <a href="https://www.giffgaff.com/dashboard" target="_blank" rel="noopener noreferrer">giffgaff.com/dashboard</a>；</li>
+                <li>打开 Network 刷新页面，右键 <code class="inline-code">dashboard</code> 请求 → <strong>Copy → Copy as cURL</strong> 粘贴即可。</li>
+              </ol>
+            </details>
+          </div>
+
+          <!-- Standard OAuth -->
+          <div class="tab-panel" id="panel-oauth">
+            <div class="inline-note hidden" data-secret-note>
+              此模式需在服务端配置 <code class="inline-code">GIFFGAFF_CLIENT_SECRET</code> 后生效；当前可直接使用「Token 直连」。
+            </div>
+            <p class="field-hint">
+              确保浏览器已登录 <a href="https://www.giffgaff.com/dashboard" target="_blank" rel="noopener noreferrer">giffgaff.com</a>，点下方发起授权后，把 Console 里的 <code class="inline-code">giffgaff://auth/callback/…</code> 粘贴回来。
+            </p>
+            <div class="action-bar">
+              <button id="oauthStartBtn" class="btn btn-secondary" type="button">① 打开 Giffgaff 授权页 ↗</button>
+            </div>
+            <input id="callbackUrlInput" type="text" spellcheck="false" placeholder="② 粘贴 giffgaff://auth/callback/?code=...&state=... 或整段报错日志" />
+            <div class="action-bar">
+              <button id="oauthSubmitBtn" class="btn btn-primary" type="button">提交回调并登录</button>
+            </div>
+          </div>
+
+          <!-- Existing Downloadable eSIM Banner -->
+          <div id="downloadableBox" class="quick-esim hidden">
+            <div class="quick-esim-top">
+              <div>
+                <strong>发现账号下已有待安装 eSIM</strong>
+                <p>无需重新换卡，可直接拉取 LPA 并生成交付卡片。</p>
+              </div>
+              <button id="directFetchBtn" class="btn btn-accent btn-sm" type="button">直取出码</button>
+            </div>
+            <select id="downloadableSelect" class="select" aria-label="选择可下载的 eSIM SSN"></select>
+          </div>
+        </section>
+
+        <!-- Step 2 -->
+        <section class="panel is-locked" id="step2Card">
+          <div class="panel-head">
+            <div class="step-badge" id="step2Num">02</div>
+            <div class="panel-title">
+              <h2>安全验证码（MFA）</h2>
+              <p>实体卡转 eSIM 或换设备重新出码前，需通过一次性验证码校验。</p>
+            </div>
+            <span class="panel-state-tag" id="step2Tag">需先连接账号</span>
+          </div>
+
+          <div class="inline-group">
+            <select id="mfaMode" class="select" aria-label="选择验证码发送方式">
+              <option value="simSwap">SIM 交换验证（推荐 · 转 eSIM / 换设备）</option>
+              <option value="email">邮箱验证码（备用）</option>
+              <option value="sms">短信验证码（备用）</option>
+            </select>
+            <button id="sendMfaBtn" class="btn btn-secondary" type="button">发送验证码</button>
+          </div>
+
+          <div class="inline-group">
+            <input id="mfaCodeInput" class="otp-input" type="text" inputmode="numeric" maxlength="10" autocomplete="one-time-code" placeholder="输入 6 位数字验证码" />
+            <button id="verifyMfaBtn" class="btn btn-primary" type="button">校验验证码</button>
+          </div>
+          <p id="mfaStatusText" class="status-line" aria-live="polite"></p>
+        </section>
+
+        <!-- Step 3 -->
+        <section class="panel is-locked" id="step3Card">
+          <div class="panel-head">
+            <div class="step-badge" id="step3Num">03</div>
+            <div class="panel-title">
+              <h2>签发新 eSIM 与交付码</h2>
+              <p>自动串联官方接口完成换卡与出码，全过程约需 6–15 秒。</p>
+            </div>
+            <span class="panel-state-tag" id="step3Tag">需先通过验证</span>
+          </div>
+
+          <div class="pipeline-strip" aria-label="自动执行流程">
+            <span class="pipe-step" id="pipe1"><i>1</i>预订 eSIM</span>
+            <span class="pipe-arrow" aria-hidden="true">→</span>
+            <span class="pipe-step" id="pipe2"><i>2</i>执行换卡</span>
+            <span class="pipe-arrow" aria-hidden="true">→</span>
+            <span class="pipe-step" id="pipe3"><i>3</i>拉取 LPA</span>
+            <span class="pipe-arrow" aria-hidden="true">→</span>
+            <span class="pipe-step" id="pipe4"><i>4</i>生成交付卡</span>
+          </div>
+
+          <label class="safety-box">
+            <input id="confirmSwapCheckbox" type="checkbox" />
+            <span>我已知晓：提交后原实体 SIM 或旧 eSIM 将立即失效，新 eSIM 二维码仅可扫描安装一次，出码后请立即保存或转发客户。</span>
+          </label>
+
+          <div class="action-bar">
+            <button id="convertBtn" class="btn btn-primary btn-convert" type="button">一键转换并签发 eSIM</button>
+          </div>
+        </section>
+
+        <!-- Offline LPA Utility -->
+        <details class="panel utility-panel" id="offlineUtility">
+          <summary>
+            <span class="summary-left">
+              <strong>离线 LPA → 二维码工具</strong>
+              <small>输入任意运营商 LPA:1$… 字符串，离线解析 SM-DP+ 并导出高清 PNG</small>
+            </span>
+            <span class="summary-right">
+              <span class="summary-pill">无需登录</span>
+              <svg class="chev-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+          </summary>
+          <div class="utility-content">
+            <div class="inline-group">
+              <input id="offlineLpaInput" type="text" spellcheck="false" placeholder="粘贴 LPA:1$SM-DP+$MatchingID ..." />
+              <button id="offlineQrBtn" class="btn btn-primary" type="button">生成二维码</button>
+            </div>
+            <div id="offlineQrOut" class="offline-qr hidden">
+              <div class="offline-qr-img-wrap">
+                <img id="offlineQrImg" alt="Offline eSIM QR Code" />
+              </div>
+              <div class="offline-qr-meta">
+                <div class="offline-parsed">
+                  <div><span>SM-DP+ 地址</span><code id="offlineSmdp">—</code></div>
+                  <div><span>Matching ID</span><code id="offlineMatch">—</code></div>
+                </div>
+                <div class="action-bar compact">
+                  <button id="offlineQrDownloadPng" class="btn btn-secondary btn-sm" type="button">下载高清 PNG</button>
+                  <button id="offlineCopyLpa" class="btn btn-ghost btn-sm" type="button">复制 LPA</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Right: Virtual eSIM Card, Progress, Delivery & Store Promo -->
+      <aside class="studio-column">
+        <div class="studio-sticky">
+          <!-- Virtual eSIM Card -->
+          <div class="esim-card" id="virtualCard">
+            <div class="esim-card-shine" aria-hidden="true"></div>
+            <div class="esim-card-grid" aria-hidden="true"></div>
+            <div class="esim-card-top">
+              <div class="esim-brand-tag">
+                <span class="esim-dot"></span>
+                <span class="esim-carrier">giffgaff · UK 5G eSIM</span>
+              </div>
+              <span class="esim-state-chip" id="cardStateChip">未连接</span>
+            </div>
+
+            <div class="esim-chip-row">
+              <svg class="sim-chip-svg" viewBox="0 0 46 34" fill="none" aria-hidden="true">
+                <rect x="1" y="1" width="44" height="32" rx="6" fill="url(#chipGrad)" stroke="rgba(255,255,255,0.4)" stroke-width="1.2"/>
+                <path d="M16 1V33M30 1V33M1 12H16M30 12H45M1 22H16M30 22H45M16 17H30" stroke="rgba(15,23,42,0.42)" stroke-width="1.1"/>
+                <defs>
+                  <linearGradient id="chipGrad" x1="0" y1="0" x2="46" y2="34" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#FEF9C3"/>
+                    <stop offset="0.48" stop-color="#FACC15"/>
+                    <stop offset="1" stop-color="#B45309"/>
+                  </linearGradient>
+                </defs>
+              </svg>
+              <div class="esim-phone-wrap">
+                <span class="esim-phone-label">UK Mobile Number</span>
+                <div class="esim-phone" id="mPhone">待连接账号</div>
+              </div>
+              <svg class="signal-svg" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M6.5 16.5a7.5 7.5 0 0 1 0-9M9.5 14a4 4 0 0 1 0-4M17.5 7.5a7.5 7.5 0 0 1 0 9M14.5 10a4 4 0 0 1 0 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                <circle cx="12" cy="12" r="1.4" fill="currentColor"/>
+              </svg>
+            </div>
+
+            <div class="esim-card-meta">
+              <div>
+                <span class="meta-label">会员名</span>
+                <strong id="mName">—</strong>
+              </div>
+              <div>
+                <span class="meta-label">卡状态</span>
+                <strong id="mStatus">—</strong>
+              </div>
+              <div>
+                <span class="meta-label">会员 ID</span>
+                <strong id="mId">—</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Progress Rail -->
+          <div class="panel rail-panel">
+            <div class="rail-head">
+              <span class="rail-title">办理进度</span>
+              <span class="rail-count" id="railCount">0 / 3</span>
+            </div>
+            <ol class="rail-list">
+              <li class="rail-item" id="rail1">
+                <span class="rail-dot"></span>
+                <span>连接 Giffgaff 账号</span>
+              </li>
+              <li class="rail-item" id="rail2">
+                <span class="rail-dot"></span>
+                <span>完成安全验证码（MFA）</span>
+              </li>
+              <li class="rail-item" id="rail3">
+                <span class="rail-dot"></span>
+                <span>签发 eSIM 与客户交付码</span>
+              </li>
+            </ol>
+          </div>
+
+          <!-- QR & Customer Delivery Center -->
+          <div id="resultBox" class="panel result-panel hidden">
+            <div class="result-head">
+              <div>
+                <span class="result-kicker">READY TO DELIVER</span>
+                <h3>eSIM 二维码已就绪</h3>
+              </div>
+              <span class="saved-badge">已本地暂存</span>
+            </div>
+
+            <div class="qr-stage">
+              <img id="qrImage" alt="Giffgaff eSIM QR Code" />
+              <p class="qr-caption">支持 iPhone / 海外安卓相机直接扫码添加</p>
+            </div>
+
+            <div class="delivery-actions">
+              <button id="downloadDeliveryCardBtn" class="btn btn-primary" type="button">下载客户交付图 PNG</button>
+              <button id="copyDeliveryTextBtn" class="btn btn-accent" type="button">复制交付文案</button>
+              <button id="downloadQrPngBtn" class="btn btn-secondary" type="button">下载纯二维码 PNG</button>
+            </div>
+
+            <div class="lpa-stack">
+              <div class="copy-field">
+                <span class="copy-label">完整 LPA 字符串</span>
+                <div class="copy-row">
+                  <code id="lpaValue"></code>
+                  <button class="btn btn-ghost btn-sm copy-btn" data-target="lpaValue" type="button">复制</button>
+                </div>
+              </div>
+              <div class="copy-field">
+                <span class="copy-label">SM-DP+ 地址</span>
+                <div class="copy-row">
+                  <code id="smdpValue"></code>
+                  <button class="btn btn-ghost btn-sm copy-btn" data-target="smdpValue" type="button">复制</button>
+                </div>
+              </div>
+              <div class="copy-field">
+                <span class="copy-label">激活码 / Matching ID</span>
+                <div class="copy-row">
+                  <code id="matchingIdValue"></code>
+                  <button class="btn btn-ghost btn-sm copy-btn" data-target="matchingIdValue" type="button">复制</button>
+                </div>
+              </div>
+              <div class="copy-field">
+                <span class="copy-label">新 eSIM SSN</span>
+                <div class="copy-row">
+                  <code id="ssnValue"></code>
+                  <button class="btn btn-ghost btn-sm copy-btn" data-target="ssnValue" type="button">复制</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Jason Select Official Giffgaff Store Card -->
+          <section class="panel store-card" aria-label="购买 giffgaff 英国手机卡">
+            <div class="store-top">
+              <span class="store-eyebrow">JASON SELECT 官方直售</span>
+              <span class="store-discount">USDT / PayPal 98 折</span>
+            </div>
+            <h3>还没有 giffgaff 英国卡？</h3>
+            <p class="store-desc">英国原生 +44 零固定月租保号，含 £10 账户余额与全套中文激活维护教程。</p>
+            <div class="store-tiers">
+              <div class="store-tier">
+                <strong>实体卡 · 包激活</strong>
+                <span>全国包邮 · 含 £10 余额</span>
+              </div>
+              <div class="store-tier">
+                <strong>eSIM · 包激活</strong>
+                <span>邮箱交付 · 免等快递</span>
+              </div>
+            </div>
+            <a class="btn btn-store-primary" href="https://giffgaff.jasonselect.com/" target="_blank" rel="noopener noreferrer">
+              前往 giffgaff 专页选购 ↗
+            </a>
+            <a class="store-xesim-link" href="https://xesim.jasonselect.com/" target="_blank" rel="noopener noreferrer">
+              国行 / 安卓无 eSIM？搭配 Xesim X7 蓝牙卡（组合省 ¥35）↗
+            </a>
+          </section>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="studio-footer">
+      <div class="footer-left">
+        <strong>Jason Select</strong>
+        <span>Giffgaff eSIM Studio · 英国服务窗口 04:30 – 21:30</span>
+      </div>
+      <nav class="footer-links" aria-label="相关链接">
+        <a href="https://giffgaff.jasonselect.com/" target="_blank" rel="noopener noreferrer">购买 giffgaff 卡 ↗</a>
+        <a href="https://xesim.jasonselect.com/" target="_blank" rel="noopener noreferrer">Xesim X7 蓝牙卡 ↗</a>
+        <a href="https://jasonselect.com/orders/" target="_blank" rel="noopener noreferrer">订单查询</a>
+        <a href="https://jasonselect.com/" target="_blank" rel="noopener noreferrer">商城首页</a>
+      </nav>
+    </footer>
+  </div>
+
+  <script src="/app.js?v=20261219-v4" defer></script>
+</body>
+</html>

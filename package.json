@@ -1,0 +1,28 @@
+{
+  "name": "giffgaff-esim-studio",
+  "version": "1.2.0",
+  "description": "Giffgaff 实体卡转 eSIM、换设备重新出码与离线 LPA 二维码工具（支持 Cloudflare Workers 与本机运行）",
+  "homepage": "https://ggesim.jasonselect.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jasonbitsmith/giffgaff-esim-studio.git"
+  },
+  "keywords": [
+    "giffgaff",
+    "esim",
+    "lpa",
+    "qrcode",
+    "uk-sim",
+    "cloudflare-workers",
+    "sim-swap"
+  ],
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4"
+  }
+}
